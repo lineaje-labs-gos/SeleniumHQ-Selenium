@@ -25,7 +25,13 @@ module Selenium
 
         def create_session(capabilities)
           super
-          @bidi = Selenium::WebDriver::BiDi.new(url: validated_socket_url)
+
+          begin
+            @bidi = Selenium::WebDriver::BiDi.new(url: validated_socket_url)
+          rescue StandardError
+            quit
+            raise
+          end
         end
 
         def get(url)
@@ -45,7 +51,7 @@ module Selenium
         end
 
         def quit
-          bidi.close
+          bidi&.close
         rescue *QUIT_ERRORS
           nil
         ensure
